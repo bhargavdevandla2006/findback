@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: findback-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: findback_root_password
+      MYSQL_DATABASE: findback_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - findback_mysql_data:/var/lib/mysql
+      - ./backend/src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  findback_mysql_data:
