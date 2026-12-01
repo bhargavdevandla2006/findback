@@ -1,57 +1,86 @@
-import mysql from 'mysql2/promise';
+import pg from 'pg';
 import env from './env.js';
 
-const pool = mysql.createPool({
-  host: env.db.host,
-  port: env.db.port,
-  user: env.db.user,
-  password: env.db.password,
-  database: env.db.database,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  connectTimeout: 3000,
-  charset: 'utf8mb4',
+const { Pool } = pg;
+
+pg.types.setTypeParser(pg.types.builtins.INT8, Number);
+
+const pool = new Pool({
+  ...(env.db.url ? { connectionString: env.db.url } : {}),
+  max: 10,
+  connectionTimeoutMillis: 10000,
   ...(env.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
+export function assertDatabaseConfigured() {
+  if (!env.db.url) {
+    throw new Error('DATABASE_URL is required to connect to PostgreSQL.');
+  }
+}
+
+function prepareSql(sql) {
+  let parameterIndex = 0;
+  let preparedSql = sql
+    .replace(/\?/g, () => `$${++parameterIndex}`)
+    .replace(/\bLIKE\b/gi, 'ILIKE');
+
+  if (/^\s*INSERT\b/i.test(preparedSql) && !/\bRETURNING\b/i.test(preparedSql)) {
+    preparedSql = preparedSql.replace(/;\s*$/, '') + ' RETURNING id';
+  }
+
+  return preparedSql;
+}
+
+async function execute(executor, sql, params = []) {
+  assertDatabaseConfigured();
+  const result = await executor.query(prepareSql(sql), params);
+  if (/^\s*(SELECT|WITH)\b/i.test(sql)) {
+    return result.rows;
+  }
+
+  return {
+    insertId: result.rows[0]?.id,
+    affectedRows: result.rowCount,
+  };
+}
+
 /**
- * Execute a parameterized SQL query against the connection pool.
+ * Execute a parameterized SQL query against the PostgreSQL connection pool.
  */
 export async function query(sql, params = []) {
-  const [rows] = await pool.execute(sql, params);
-  return rows;
+  return execute(pool, sql, params);
 }
 
 /**
- * Run a multi-step callback inside an ACID MySQL transaction.
+ * Run a multi-step callback inside an ACID PostgreSQL transaction.
  */
 export async function withTransaction(callback) {
-  const connection = await pool.getConnection();
+  assertDatabaseConfigured();
+  const client = await pool.connect();
+  const connection = {
+    execute: async (sql, params = []) => [await execute(client, sql, params)],
+  };
+
   try {
-    await connection.beginTransaction();
+    await client.query('BEGIN');
     const result = await callback(connection);
-    await connection.commit();
+    await client.query('COMMIT');
     return result;
   } catch (error) {
-    await connection.rollback();
+    await client.query('ROLLBACK');
     throw error;
   } finally {
-    connection.release();
+    client.release();
   }
 }
 
 /**
- * Verify MySQL connectivity.
+ * Verify PostgreSQL connectivity.
  */
 export async function checkDatabaseConnection() {
-  const connection = await pool.getConnection();
-  try {
-    await connection.ping();
-    return true;
-  } finally {
-    connection.release();
-  }
+  assertDatabaseConfigured();
+  await pool.query('SELECT 1');
+  return true;
 }
 
 export default pool;

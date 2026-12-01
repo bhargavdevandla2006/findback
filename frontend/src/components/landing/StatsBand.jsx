@@ -18,7 +18,7 @@ const HIGHLIGHTS = [
   },
   {
     icon: Database,
-    title: 'Relational MySQL Core',
+    title: 'Supabase PostgreSQL Core',
     subtitle: 'Normalized 7-table schema with ACID claim transactions',
   },
 ];

@@ -21,7 +21,8 @@ async function seedDatabase() {
       await conn.execute(
         `INSERT INTO categories (name, slug, description, icon)
          VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE description = VALUES(description), icon = VALUES(icon)`,
+         ON CONFLICT (slug) DO UPDATE
+         SET description = EXCLUDED.description, icon = EXCLUDED.icon`,
         [name, slug, description, icon]
       );
     }
@@ -37,7 +38,7 @@ async function seedDatabase() {
       await conn.execute(
         `INSERT INTO users (full_name, email, password_hash, role, phone, department_or_community)
          VALUES (?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE id = id`,
+         ON CONFLICT (email) DO NOTHING`,
         [fullName, email, hash, role, phone, dept]
       );
     }

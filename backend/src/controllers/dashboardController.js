@@ -4,25 +4,25 @@ import asyncHandler from '../utilities/asyncHandler.js';
 export const getDashboardStats = asyncHandler(async (req, res) => {
   const [itemTotals] = await query(
     `SELECT
-       SUM(CASE WHEN type = 'lost' THEN 1 ELSE 0 END) AS totalLost,
-       SUM(CASE WHEN type = 'found' THEN 1 ELSE 0 END) AS totalFound,
-       SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS totalReturned,
-       COUNT(*) AS totalItems
+       SUM(CASE WHEN type = 'lost' THEN 1 ELSE 0 END) AS "totalLost",
+       SUM(CASE WHEN type = 'found' THEN 1 ELSE 0 END) AS "totalFound",
+       SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS "totalReturned",
+       COUNT(*) AS "totalItems"
      FROM items`
   );
 
   const [claimTotals] = await query(
     `SELECT
-       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS activeClaims,
-       SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approvedClaims
+       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS "activeClaims",
+       SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS "approvedClaims"
      FROM claims`
   );
 
   const [personalTotals] = await query(
     `SELECT
-       (SELECT COUNT(*) FROM items WHERE user_id = ?) AS myReports,
-       (SELECT COUNT(*) FROM claims WHERE claimant_id = ?) AS mySubmittedClaims,
-       (SELECT COUNT(*) FROM claims cl JOIN items i ON i.id = cl.item_id WHERE i.user_id = ? AND cl.status = 'pending') AS claimsToReview`,
+       (SELECT COUNT(*) FROM items WHERE user_id = ?) AS "myReports",
+       (SELECT COUNT(*) FROM claims WHERE claimant_id = ?) AS "mySubmittedClaims",
+       (SELECT COUNT(*) FROM claims cl JOIN items i ON i.id = cl.item_id WHERE i.user_id = ? AND cl.status = 'pending') AS "claimsToReview"`,
     [req.user.id, req.user.id, req.user.id]
   );
 

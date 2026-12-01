@@ -1,45 +1,21 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import mysql from 'mysql2/promise';
-import env from '../config/env.js';
+import pool, { assertDatabaseConfigured } from '../config/db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function initDatabase() {
   const schemaPath = path.join(__dirname, 'schema.sql');
-  let schemaSql = await fs.readFile(schemaPath, 'utf8');
-
-  if (env.db.database && env.db.database !== 'findback_db') {
-    schemaSql = schemaSql.replaceAll('findback_db', env.db.database);
-  }
-
-  const connection = await mysql.createConnection({
-    host: env.db.host,
-    port: env.db.port,
-    user: env.db.user,
-    password: env.db.password,
-    multipleStatements: true,
-    ...(env.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
-  });
+  const schemaSql = await fs.readFile(schemaPath, 'utf8');
 
   try {
-    await connection.query(schemaSql);
-    console.log(`[DB Init] Schema applied successfully to "${env.db.database}".`);
-  } catch (error) {
-    if (error.code === 'ER_DBACCESS_DENIED_ERROR' || error.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
-      const tablesOnlySql = schemaSql
-        .replace(/CREATE DATABASE[\s\S]*?;/i, '')
-        .replace(/USE\s+`?[\w-]+`?;/i, '');
-      await connection.changeUser({ database: env.db.database });
-      await connection.query(tablesOnlySql);
-      console.log(`[DB Init] Tables applied directly to existing database "${env.db.database}".`);
-    } else {
-      throw error;
-    }
+    assertDatabaseConfigured();
+    await pool.query(schemaSql);
+    console.log('[DB Init] PostgreSQL schema applied successfully.');
   } finally {
-    await connection.end();
+    await pool.end();
   }
 }
 

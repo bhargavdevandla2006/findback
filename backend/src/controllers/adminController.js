@@ -5,8 +5,8 @@ import asyncHandler from '../utilities/asyncHandler.js';
 export const getAdminAnalytics = asyncHandler(async (_req, res) => {
   const [userStats] = await query(
     `SELECT
-       COUNT(*) AS totalUsers,
-       SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS activeUsers,
+       COUNT(*) AS "totalUsers",
+       SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) AS "activeUsers",
        SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) AS students,
        SUM(CASE WHEN role = 'finder' THEN 1 ELSE 0 END) AS finders,
        SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS admins
@@ -15,20 +15,20 @@ export const getAdminAnalytics = asyncHandler(async (_req, res) => {
 
   const [itemStats] = await query(
     `SELECT
-       COUNT(*) AS totalItems,
-       SUM(CASE WHEN type = 'lost' THEN 1 ELSE 0 END) AS lostItems,
-       SUM(CASE WHEN type = 'found' THEN 1 ELSE 0 END) AS foundItems,
-       SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS returnedItems,
-       SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS openItems
+       COUNT(*) AS "totalItems",
+       SUM(CASE WHEN type = 'lost' THEN 1 ELSE 0 END) AS "lostItems",
+       SUM(CASE WHEN type = 'found' THEN 1 ELSE 0 END) AS "foundItems",
+       SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS "returnedItems",
+       SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS "openItems"
      FROM items`
   );
 
   const [claimStats] = await query(
     `SELECT
-       COUNT(*) AS totalClaims,
-       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pendingClaims,
-       SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approvedClaims,
-       SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejectedClaims
+       COUNT(*) AS "totalClaims",
+       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS "pendingClaims",
+       SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS "approvedClaims",
+       SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS "rejectedClaims"
      FROM claims`
   );
 

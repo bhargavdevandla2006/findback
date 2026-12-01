@@ -140,7 +140,7 @@ export default function NotificationsPage() {
               Inbox &amp; Real-Time Alerts
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Live updates powered by Socket.IO, MySQL notification history, and direct item chat.
+              Live updates powered by Socket.IO, PostgreSQL notification history, and direct item chat.
             </p>
           </div>
 

@@ -34,7 +34,7 @@ export default function ProfilePage() {
     setSavingProfile(true);
     try {
       await updateProfile(profileForm);
-      setProfileStatus({ type: 'success', message: 'Profile saved to MySQL.' });
+      setProfileStatus({ type: 'success', message: 'Profile saved successfully.' });
     } catch (err) {
       setProfileStatus({ type: 'error', message: getApiErrorMessage(err) });
     } finally {

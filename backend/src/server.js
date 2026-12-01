@@ -14,10 +14,10 @@ async function startServer() {
 
   try {
     await checkDatabaseConnection();
-    console.log(`[MySQL] Connected to database "${env.db.database}" on ${env.db.host}:${env.db.port}`);
+    console.log('[PostgreSQL] Connected to the configured database.');
   } catch (error) {
     console.warn(
-      `[MySQL] Initial connection check failed (${error.code || error.message}). Verify .env and MySQL service.`
+      `[PostgreSQL] Initial connection check failed (${error.code || error.message}). Verify DATABASE_URL and database availability.`
     );
   }
 }

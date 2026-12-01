@@ -141,7 +141,7 @@ export default function DashboardPage() {
           <div className="surface-card p-6 lg:col-span-7">
             <h3 className="text-base font-bold text-navy-900">Lost vs. Found by Category</h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              Live MySQL aggregation across platform categories
+              Live PostgreSQL aggregation across platform categories
             </p>
             <div className="mt-5 h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">

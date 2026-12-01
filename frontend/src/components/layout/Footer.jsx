@@ -14,7 +14,7 @@ export default function Footer() {
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-navy-800 bg-navy-900/70 px-3 py-1 text-xs font-medium text-blue-200">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Built with React, Node.js, Express &amp; MySQL
+              Built with React, Node.js, Express &amp; Supabase PostgreSQL
             </div>
           </div>
 

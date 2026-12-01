@@ -8,7 +8,7 @@ FindBack is a full-stack Lost & Found web application built for colleges and com
 
 - **Frontend:** React.js (JavaScript), Vite, Tailwind CSS, React Router, Axios, Recharts, Lucide Icons, Socket.IO Client
 - **Backend:** Node.js, Express.js, REST API, JWT, bcrypt, Multer + Cloudinary (with local upload fallback), Socket.IO, Nodemailer
-- **Database:** MySQL 8 (`mysql2` with parameterized raw SQL queries & ACID transactions)
+- **Database:** PostgreSQL on Supabase (`pg` with parameterized SQL queries & ACID transactions)
 
 ---
 
@@ -32,8 +32,8 @@ FindBack is a full-stack Lost & Found web application built for colleges and com
 
 ## Quick Local Setup
 
-### 1. Start MySQL
-Ensure MySQL 8.x is running on `127.0.0.1:3306` (or via `docker compose up -d`).
+### 1. Configure PostgreSQL
+Create a Supabase project and set `DATABASE_URL` in `backend/.env` to the PostgreSQL connection string from **Project Settings → Database**. Use the SSL setting shown in `.env.example`. The backend connects directly to PostgreSQL, so it does not use Supabase's publishable or secret API keys.
 
 ### 2. Backend Setup
 ```powershell
@@ -44,6 +44,8 @@ npm run db:init
 npm run db:seed
 npm run dev
 ```
+
+`npm run db:init` applies `backend/src/database/schema.sql`; `npm run db:seed` inserts demo data. The schema and seed scripts use PostgreSQL syntax.
 
 Demo accounts (password: `Password@123`):
 - **Student:** `aarav.student@findback.edu`
@@ -59,3 +61,9 @@ npm run dev
 ```
 
 Open **http://localhost:5173** (or the port printed by Vite).
+
+## Vercel Backend Deployment
+
+Deploy `backend/` as a separate Vercel project with the project root set to `backend`. Add the environment variables from `backend/.env.example` in Vercel, then deploy; `backend/vercel.json` routes HTTP requests through the Express function.
+
+Vercel functions do not support the app's persistent Socket.IO server. The REST API works there, but live socket alerts and chat events require a separately hosted persistent server. Configure Cloudinary for uploads because files written to a Vercel function's local filesystem are not persistent.

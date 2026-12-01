@@ -7,12 +7,10 @@ const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   db: {
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'findback_db',
-    ssl: process.env.DB_SSL === 'true',
+    url: process.env.DATABASE_URL || '',
+    ssl: process.env.DATABASE_SSL
+      ? process.env.DATABASE_SSL === 'true'
+      : process.env.NODE_ENV === 'production',
   },
   jwt: {
     secret: process.env.JWT_SECRET || 'dev_only_change_in_production',

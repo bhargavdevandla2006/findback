@@ -12,7 +12,7 @@ export const getNotifications = asyncHandler(async (req, res) => {
   );
 
   const [unreadRow] = await query(
-    'SELECT COUNT(*) AS unreadCount FROM notifications WHERE user_id = ? AND is_read = 0',
+    'SELECT COUNT(*) AS "unreadCount" FROM notifications WHERE user_id = ? AND is_read = 0',
     [req.user.id]
   );
 
