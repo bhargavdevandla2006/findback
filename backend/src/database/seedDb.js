@@ -37,7 +37,7 @@ async function seedDatabase() {
       await conn.execute(
         `INSERT INTO users (full_name, email, password_hash, role, phone, department_or_community)
          VALUES (?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE full_name = VALUES(full_name), role = VALUES(role)`,
+         ON DUPLICATE KEY UPDATE id = id`,
         [fullName, email, hash, role, phone, dept]
       );
     }

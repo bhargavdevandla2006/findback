@@ -26,12 +26,18 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+const allowedOrigins = String(env.clientUrl || '')
+  .split(',')
+  .map((u) => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(
   cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
-      if (origin === env.clientUrl) return callback(null, true);
-      if (env.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1):517\d$/.test(origin)) {
+      const cleanOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(cleanOrigin)) return callback(null, true);
+      if (env.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1):517\d$/.test(cleanOrigin)) {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'));

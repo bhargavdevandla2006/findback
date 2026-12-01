@@ -21,11 +21,23 @@ async function initDatabase() {
     user: env.db.user,
     password: env.db.password,
     multipleStatements: true,
+    ...(env.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 
   try {
     await connection.query(schemaSql);
     console.log(`[DB Init] Schema applied successfully to "${env.db.database}".`);
+  } catch (error) {
+    if (error.code === 'ER_DBACCESS_DENIED_ERROR' || error.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
+      const tablesOnlySql = schemaSql
+        .replace(/CREATE DATABASE[\s\S]*?;/i, '')
+        .replace(/USE\s+`?[\w-]+`?;/i, '');
+      await connection.changeUser({ database: env.db.database });
+      await connection.query(tablesOnlySql);
+      console.log(`[DB Init] Tables applied directly to existing database "${env.db.database}".`);
+    } else {
+      throw error;
+    }
   } finally {
     await connection.end();
   }

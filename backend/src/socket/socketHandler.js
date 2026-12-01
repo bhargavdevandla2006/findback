@@ -5,11 +5,18 @@ import { verifyToken } from '../utilities/jwt.js';
 let ioInstance = null;
 
 export function initSocket(httpServer) {
+  const allowedOrigins = String(env.clientUrl || '')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   ioInstance = new Server(httpServer, {
     cors: {
       origin(origin, callback) {
-        if (!origin || origin === env.clientUrl) return callback(null, true);
-        if (env.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1):517\d$/.test(origin)) {
+        if (!origin) return callback(null, true);
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(cleanOrigin)) return callback(null, true);
+        if (env.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1):517\d$/.test(cleanOrigin)) {
           return callback(null, true);
         }
         return callback(new Error('CORS blocked'));
