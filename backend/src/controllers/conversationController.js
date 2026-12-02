@@ -6,17 +6,19 @@ import asyncHandler from '../utilities/asyncHandler.js';
 
 export const listConversations = asyncHandler(async (req, res) => {
   const conversations = await query(
-    `SELECT c.*, i.title AS item_title, i.type AS item_type, i.status AS item_status,
-            init.full_name AS initiator_name, rec.full_name AS recipient_name,
-            (SELECT m.body FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
-            (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message_at,
-            (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id AND m.sender_id <> ? AND m.is_read = 0) AS unread_count
-     FROM conversations c
-     JOIN items i ON i.id = c.item_id
-     JOIN users init ON init.id = c.initiator_id
-     JOIN users rec ON rec.id = c.recipient_id
-     WHERE c.initiator_id = ? OR c.recipient_id = ?
-     ORDER BY COALESCE(last_message_at, c.created_at) DESC`,
+    `SELECT * FROM (
+       SELECT c.*, i.title AS item_title, i.type AS item_type, i.status AS item_status,
+              init.full_name AS initiator_name, rec.full_name AS recipient_name,
+              (SELECT m.body FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+              (SELECT m.created_at FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message_at,
+              (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id AND m.sender_id <> ? AND m.is_read = 0) AS unread_count
+       FROM conversations c
+       JOIN items i ON i.id = c.item_id
+       JOIN users init ON init.id = c.initiator_id
+       JOIN users rec ON rec.id = c.recipient_id
+       WHERE c.initiator_id = ? OR c.recipient_id = ?
+     ) AS conversation_summary
+     ORDER BY COALESCE(conversation_summary.last_message_at, conversation_summary.created_at) DESC`,
     [req.user.id, req.user.id, req.user.id]
   );
 
