@@ -62,8 +62,8 @@ npm run dev
 
 Open **http://localhost:5173** (or the port printed by Vite).
 
-## Vercel Backend Deployment
+## Production Deployment
 
-Deploy `backend/` as a separate Vercel project with the project root set to `backend`. Add the environment variables from `backend/.env.example` in Vercel, then deploy; `backend/vercel.json` routes HTTP requests through the Express function.
+Deploy `frontend/` to Vercel. `frontend/.env.production` configures the production API and Socket.IO URLs; update it if the backend domain changes, or set `VITE_API_URL` (including `/api`) and `VITE_SOCKET_URL` in the Vercel project environment.
 
-Vercel functions do not support the app's persistent Socket.IO server. The REST API works there, but live socket alerts and chat events require a separately hosted persistent server. Configure Cloudinary for uploads because files written to a Vercel function's local filesystem are not persistent.
+Deploy `backend/` as a persistent Render web service using `npm start`. Configure its environment variables from `backend/.env.example`; the deployed frontend origin is included in the backend CORS allowlist. If you use a custom frontend domain, add it to `CLIENT_URL`. Keep the backend on a persistent host: Vercel functions do not support this app's persistent Socket.IO server. Configure Cloudinary for uploads because files written to a Vercel function's local filesystem are not persistent.

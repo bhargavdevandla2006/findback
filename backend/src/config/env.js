@@ -5,7 +5,10 @@ dotenv.config();
 const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: [
+    process.env.CLIENT_URL || 'http://localhost:5173',
+    'https://findback-frontend-weld.vercel.app',
+  ].join(','),
   db: {
     url: process.env.DATABASE_URL || '',
     ssl: process.env.DATABASE_SSL
