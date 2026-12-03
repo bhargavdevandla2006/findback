@@ -49,7 +49,7 @@ const FEATURES = [
 
 export default function FeaturesGrid() {
   return (
-    <section id="features" className="border-y border-slate-200/80 bg-white py-20 sm:py-24">
+    <section id="features" className="motion-section border-y border-slate-200/80 bg-white/65 py-20 backdrop-blur-sm sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Capabilities"
@@ -61,9 +61,9 @@ export default function FeaturesGrid() {
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-6 transition-all duration-200 hover:border-brand-200 hover:bg-white hover:shadow-card"
+              className="motion-card group rounded-2xl border border-slate-200/80 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:bg-white hover:shadow-card"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
                 <Icon className="h-5 w-5 text-brand-300" />
               </div>
               <h3 className="mt-5 text-base font-bold text-navy-900">{title}</h3>

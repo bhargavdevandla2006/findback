@@ -25,10 +25,10 @@ const HIGHLIGHTS = [
 
 export default function StatsBand() {
   return (
-    <section className="border-b border-slate-200/80 bg-navy-950 py-10 text-white">
+    <section className="motion-section border-b border-slate-200/80 bg-navy-950 py-10 text-white">
       <div className="container-app grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {HIGHLIGHTS.map(({ icon: Icon, title, subtitle }) => (
-          <div key={title} className="flex items-start gap-3.5">
+          <div key={title} className="motion-card flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-navy-700 bg-navy-900 text-brand-400">
               <Icon className="h-5 w-5" />
             </div>

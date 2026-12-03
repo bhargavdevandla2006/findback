@@ -29,7 +29,7 @@ export default function RecentPreviewSection() {
   }, [selectedCategory, typeFilter, searchQuery]);
 
   return (
-    <section id="listings" className="py-20 sm:py-24">
+    <section id="listings" className="motion-section py-20 sm:py-24">
       <div className="container-app">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionHeader

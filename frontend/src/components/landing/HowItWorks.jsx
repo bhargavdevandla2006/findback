@@ -27,7 +27,7 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-20 sm:py-24">
+    <section id="how-it-works" className="motion-section py-20 sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Workflow"
@@ -37,7 +37,7 @@ export default function HowItWorks() {
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {STEPS.map(({ step, icon: Icon, title, description }) => (
-            <div key={step} className="surface-card relative p-7">
+            <div key={step} className="motion-card surface-card-hover relative p-7">
               <div className="flex items-center justify-between">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                   <Icon className="h-6 w-6" />

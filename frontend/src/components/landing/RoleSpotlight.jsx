@@ -42,7 +42,7 @@ const ROLES = [
 
 export default function RoleSpotlight() {
   return (
-    <section id="roles" className="border-t border-slate-200/80 bg-white py-20 sm:py-24">
+    <section id="roles" className="motion-section border-t border-violet-100 bg-violet-100/55 py-20 backdrop-blur-sm sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Role-Based Access"
@@ -52,7 +52,7 @@ export default function RoleSpotlight() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {ROLES.map(({ icon: Icon, role, badge, summary, permissions }) => (
-            <div key={role} className="surface-card flex flex-col p-7">
+            <div key={role} className="motion-card surface-card-hover flex flex-col p-7">
               <div className="flex items-center justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white">
                   <Icon className="h-5 w-5 text-brand-300" />

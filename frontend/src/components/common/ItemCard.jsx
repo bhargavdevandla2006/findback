@@ -11,7 +11,7 @@ export default function ItemCard({ item, onSelect }) {
     : 'open';
 
   return (
-    <article className="surface-card-hover group flex flex-col overflow-hidden">
+    <article className="motion-card surface-card-hover group flex flex-col overflow-hidden">
       <div className="relative h-44 w-full overflow-hidden bg-slate-100">
         {item.image_url ? (
           <img

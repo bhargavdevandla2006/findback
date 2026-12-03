@@ -11,18 +11,25 @@ export default function DashboardLayout({ title, children }) {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="dashboard-shell flex min-h-screen">
       <div className="hidden lg:block">
         <Sidebar />
       </div>
 
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-navy-950/50 backdrop-blur-xs"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Dashboard navigation"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
+          <button
+            type="button"
+            className="fixed inset-0 bg-navy-950/50 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
+            aria-label="Close navigation menu"
           />
-          <div className="relative z-10 flex h-full">
+          <div className="menu-enter relative z-10 flex h-full">
             <Sidebar onNavigate={() => setDrawerOpen(false)} />
             <button
               type="button"
@@ -37,13 +44,15 @@ export default function DashboardLayout({ title, children }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 lg:hidden"
               aria-label="Open sidebar"
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -65,7 +74,7 @@ export default function DashboardLayout({ title, children }) {
           )}
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="page-enter flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

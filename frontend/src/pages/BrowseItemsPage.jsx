@@ -100,7 +100,7 @@ export default function BrowseItemsPage() {
             Search verified reports across campus and community zones ({pagination.total} total).
           </p>
         </div>
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
           <Button to="/report-lost" variant="secondary" size="sm">
             Report Lost
           </Button>
@@ -112,8 +112,8 @@ export default function BrowseItemsPage() {
 
       {/* Filters Panel */}
       <div className="surface-card p-4 sm:p-5 space-y-4">
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="relative min-w-0">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -124,7 +124,7 @@ export default function BrowseItemsPage() {
             />
           </div>
 
-          <div className="relative md:col-span-3">
+          <div className="relative min-w-0">
             <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -138,7 +138,7 @@ export default function BrowseItemsPage() {
           <select
             value={filters.category}
             onChange={(e) => updateFilter('category', e.target.value)}
-            className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -151,7 +151,7 @@ export default function BrowseItemsPage() {
           <select
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
-            className="md:col-span-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
           >
             <option value="">All Status</option>
             <option value="open">Open</option>
@@ -163,7 +163,7 @@ export default function BrowseItemsPage() {
           <select
             value={filters.sort}
             onChange={(e) => updateFilter('sort', e.target.value)}
-            className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
           >
             <option value="newest">Newest Reported</option>
             <option value="oldest">Oldest Reported</option>

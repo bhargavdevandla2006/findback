@@ -3,9 +3,9 @@ import Button from '../common/Button';
 
 export default function CtaSection() {
   return (
-    <section className="py-16 sm:py-20">
+    <section className="motion-section py-16 sm:py-20">
       <div className="container-app">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-brand-700 px-6 py-12 text-white shadow-elevated sm:px-12 sm:py-16">
+        <div className="cta-panel relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-brand-700 px-6 py-12 text-white shadow-elevated sm:px-12 sm:py-16">
           <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">
