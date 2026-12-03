@@ -26,7 +26,7 @@ export default function Logo({ light = false, size = 'md' }) {
         </svg>
       </span>
       <span className={`font-display ${textSize} font-bold tracking-tight ${light ? 'text-white' : 'text-navy-900'}`}>
-        Find<span className="text-brand-600">Back</span>
+        Find<span className={light ? 'text-brand-300' : 'text-brand-600'}>Back</span>
       </span>
     </Link>
   );

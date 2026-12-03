@@ -25,6 +25,12 @@ const STEPS = [
   },
 ];
 
+const STEP_TONES = [
+  { card: 'border-sky-100 bg-sky-50/75', icon: 'bg-sky-100 text-sky-700 ring-sky-200' },
+  { card: 'border-violet-100 bg-violet-50/75', icon: 'bg-violet-100 text-violet-700 ring-violet-200' },
+  { card: 'border-emerald-100 bg-emerald-50/75', icon: 'bg-emerald-100 text-emerald-700 ring-emerald-200' },
+];
+
 export default function HowItWorks() {
   return (
     <section id="how-it-works" className="motion-section py-20 sm:py-24">
@@ -36,10 +42,13 @@ export default function HowItWorks() {
         />
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {STEPS.map(({ step, icon: Icon, title, description }) => (
-            <div key={step} className="motion-card surface-card-hover relative p-7">
+          {STEPS.map(({ step, icon: Icon, title, description }, index) => (
+            <div
+              key={step}
+              className={`motion-card surface-card-hover relative p-7 ${STEP_TONES[index].card}`}
+            >
               <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${STEP_TONES[index].icon}`}>
                   <Icon className="h-6 w-6" />
                 </div>
                 <span className="font-display text-3xl font-extrabold text-slate-200">{step}</span>

@@ -40,9 +40,15 @@ const ROLES = [
   },
 ];
 
+const ROLE_TONES = [
+  { card: 'border-sky-100 bg-sky-50/75', icon: 'bg-sky-100 text-sky-700' },
+  { card: 'border-emerald-100 bg-emerald-50/75', icon: 'bg-emerald-100 text-emerald-700' },
+  { card: 'border-violet-100 bg-violet-50/75', icon: 'bg-violet-100 text-violet-700' },
+];
+
 export default function RoleSpotlight() {
   return (
-    <section id="roles" className="motion-section border-t border-violet-100 bg-violet-100/55 py-20 backdrop-blur-sm sm:py-24">
+    <section id="roles" className="motion-section border-t border-indigo-100 bg-violet-50/75 py-20 backdrop-blur-sm sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Role-Based Access"
@@ -51,11 +57,14 @@ export default function RoleSpotlight() {
         />
 
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {ROLES.map(({ icon: Icon, role, badge, summary, permissions }) => (
-            <div key={role} className="motion-card surface-card-hover flex flex-col p-7">
+          {ROLES.map(({ icon: Icon, role, badge, summary, permissions }, index) => (
+            <div
+              key={role}
+              className={`motion-card surface-card-hover flex flex-col p-7 ${ROLE_TONES[index].card}`}
+            >
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white">
-                  <Icon className="h-5 w-5 text-brand-300" />
+                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${ROLE_TONES[index].icon}`}>
+                  <Icon className="h-5 w-5" />
                 </div>
                 <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600">
                   {badge}

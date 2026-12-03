@@ -15,12 +15,12 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-40 w-full transition-all duration-200 ${
         scrolled
-          ? 'border-b border-slate-200/80 bg-white/95 shadow-soft backdrop-blur-md'
-          : 'border-b border-transparent bg-white/80 backdrop-blur-sm'
+          ? 'border-b border-navy-800 bg-navy-950/95 shadow-soft backdrop-blur-xl'
+          : 'border-b border-navy-800/80 bg-navy-950/90 backdrop-blur-lg'
       }`}
     >
       <div className="container-app flex h-16 items-center justify-between">
-        <Logo />
+        <Logo light />
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
@@ -28,7 +28,7 @@ export default function Navbar() {
             <a
               key={link.label}
               href={link.href}
-              className="nav-motion-link text-sm font-medium text-slate-600 transition-colors hover:text-navy-900"
+              className="nav-motion-link text-sm font-medium text-blue-100 transition-colors hover:text-white"
             >
               {link.label}
             </a>
@@ -39,21 +39,36 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {isAuthenticated ? (
             <>
-              <Button to={user.role === 'admin' ? '/admin' : '/dashboard'} variant="primary" size="sm">
+              <Button to={user.role === 'admin' ? '/admin' : '/dashboard'} variant="brand" size="sm">
                 <LayoutDashboard className="h-3.5 w-3.5" />
                 Dashboard
               </Button>
-              <Button variant="ghost" size="sm" onClick={logout}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="!text-blue-100 hover:!bg-white/10 hover:!text-white"
+                onClick={logout}
+              >
                 <LogOut className="h-3.5 w-3.5" />
                 Logout
               </Button>
             </>
           ) : (
             <>
-              <Button to="/login" variant="ghost" size="sm">
+              <Button
+                to="/login"
+                variant="ghost"
+                size="sm"
+                className="!text-blue-100 hover:!bg-white/10 hover:!text-white"
+              >
                 Sign in
               </Button>
-              <Button to="/register" variant="primary" size="sm">
+              <Button
+                to="/register"
+                variant="secondary"
+                size="sm"
+                className="border-white bg-white text-navy-900 hover:border-blue-50 hover:bg-blue-50"
+              >
                 Get Started
               </Button>
             </>
@@ -64,7 +79,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 md:hidden"
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
           aria-controls="public-mobile-nav"
@@ -77,7 +92,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div
           id="public-mobile-nav"
-          className="menu-enter border-t border-slate-200 bg-white px-4 pb-5 pt-3 shadow-card md:hidden"
+          className="menu-enter border-t border-navy-800 bg-navy-950/95 px-4 pb-5 pt-3 shadow-card backdrop-blur-xl md:hidden"
         >
           <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
             {PUBLIC_NAV_LINKS.map((link) => (
@@ -85,24 +100,25 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="mobile-nav-link rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-navy-900"
+                className="mobile-nav-link rounded-lg px-3 py-2.5 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white"
               >
                 {link.label}
               </a>
             ))}
           </nav>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-navy-800 pt-4">
             {isAuthenticated ? (
               <>
                 <Button
                   to={user.role === 'admin' ? '/admin' : '/dashboard'}
-                  variant="primary"
+                  variant="brand"
                   onClick={() => setMobileOpen(false)}
                 >
                   Dashboard
                 </Button>
                 <Button
                   variant="secondary"
+                  className="!border-white/25 !bg-white/10 !text-white hover:!bg-white/20"
                   onClick={() => {
                     logout();
                     setMobileOpen(false);
@@ -113,10 +129,15 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Button to="/login" variant="secondary" onClick={() => setMobileOpen(false)}>
+                <Button
+                  to="/login"
+                  variant="secondary"
+                  className="!border-white/25 !bg-white/10 !text-white hover:!bg-white/20"
+                  onClick={() => setMobileOpen(false)}
+                >
                   Sign in
                 </Button>
-                <Button to="/register" variant="primary" onClick={() => setMobileOpen(false)}>
+                <Button to="/register" variant="brand" onClick={() => setMobileOpen(false)}>
                   Get Started
                 </Button>
               </>
