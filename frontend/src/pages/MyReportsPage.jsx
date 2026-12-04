@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit3, FileText, PackagePlus, Trash2 } from 'lucide-react';
+import { ArrowRight, Edit3, FileText, PackagePlus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
@@ -60,21 +60,26 @@ export default function MyReportsPage() {
       <div className="space-y-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-display text-2xl font-extrabold text-navy-900">My Item Reports</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-600">Your activity</p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+              My Item Reports
+            </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Edit details, update recovery statuses, or check pending claims on your posts.
+              Keep track of items you have lost or found and manage their status.
             </p>
           </div>
-          <div className="flex gap-2.5">
-            <Button to="/report-lost" variant="secondary" size="sm">
-              <PackagePlus className="h-4 w-4" />
-              Report Lost
-            </Button>
-            <Button to="/report-found" variant="primary" size="sm">
-              <PackagePlus className="h-4 w-4" />
-              Report Found
-            </Button>
-          </div>
+          {items.length > 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              <Button to="/report-lost" variant="secondary" size="sm">
+                <PackagePlus className="h-4 w-4" />
+                Report Lost
+              </Button>
+              <Button to="/report-found" variant="primary" size="sm">
+                <PackagePlus className="h-4 w-4" />
+                Report Found
+              </Button>
+            </div>
+          )}
         </div>
 
         <Alert message={error} />
@@ -82,13 +87,51 @@ export default function MyReportsPage() {
 
         {loading ? (
           <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
-        ) : items.length === 0 ? (
-          <div className="surface-card p-12 text-center">
-            <FileText className="mx-auto h-10 w-10 text-slate-400" />
-            <h3 className="mt-3 text-lg font-bold text-navy-900">No reports yet</h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Submit your first lost or found report to get started.
+        ) : items.length === 0 && error ? (
+          <div className="surface-card flex flex-col items-center px-6 py-12 text-center sm:px-10">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <RefreshCw className="h-6 w-6" />
+            </span>
+            <h3 className="mt-4 text-lg font-bold text-navy-900">We couldn’t load your reports</h3>
+            <p className="mt-1 max-w-md text-sm leading-6 text-slate-600">
+              Check your connection and try again. Your reports have not been changed.
             </p>
+            <Button variant="secondary" size="sm" className="mt-5" onClick={loadMyItems}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              Try again
+            </Button>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="surface-card relative isolate overflow-hidden bg-gradient-to-br from-white via-white to-brand-50/70 px-6 py-12 text-center sm:px-10 sm:py-16">
+            <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-brand-100/60 blur-3xl" />
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+              <FileText className="h-7 w-7" />
+            </span>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-brand-600">
+              Start with a report
+            </p>
+            <h3 className="mt-2 text-2xl font-extrabold tracking-tight text-navy-900">
+              Nothing here just yet
+            </h3>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+              Tell your community what you lost or found. Add a few details so the right person can
+              recognize it and get in touch.
+            </p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button to="/report-lost" variant="secondary">
+                <PackagePlus className="h-4 w-4" />
+                I lost something
+              </Button>
+              <Button to="/report-found" variant="brand">
+                <PackagePlus className="h-4 w-4" />
+                I found something
+              </Button>
+            </div>
+            <Button to="/browse" variant="ghost" size="sm" className="mt-3">
+              <Search className="h-3.5 w-3.5" />
+              Browse existing reports
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
           </div>
         ) : (
           <div className="space-y-4">

@@ -1,159 +1,208 @@
-import { ArrowRight, CheckCircle2, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowRight, CheckCircle2, Package, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import Button from '../common/Button';
-import Badge from '../common/Badge';
+
+const HeroScene = lazy(() => import('./HeroScene'));
+
+const SCENE_ITEMS = ['Keys', 'Headphones', 'Backpack', 'Wallet', 'Bottle', 'Phone'];
+
+class SceneErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('The 3D hero scene could not be rendered. Showing the static fallback.', error);
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
+function HeroSceneFallback() {
+  return (
+    <div className="hero-scene-fallback" aria-hidden="true">
+      {SCENE_ITEMS.map((item, index) => (
+        <div className={`hero-scene-fallback-item hero-scene-item-${index + 1}`} key={item}>
+          <span className="hero-scene-fallback-shape" />
+          <span>{item}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HeroScenePanel() {
+  const stageRef = useRef(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const [motionEnabled, setMotionEnabled] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateScenePreference = () => {
+      const hasWebGL = typeof window.WebGLRenderingContext !== 'undefined';
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      const lowPowerDevice = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2;
+      setMotionEnabled(!motionPreference.matches && hasWebGL && !saveData && !lowPowerDevice);
+    };
+
+    updateScenePreference();
+    motionPreference.addEventListener('change', updateScenePreference);
+
+    return () => motionPreference.removeEventListener('change', updateScenePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!motionEnabled || sceneReady || !stageRef.current) return undefined;
+
+    if (!('IntersectionObserver' in window)) {
+      setSceneReady(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSceneReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '120px' },
+    );
+
+    observer.observe(stageRef.current);
+    return () => observer.disconnect();
+  }, [motionEnabled, sceneReady]);
+
+  const handlePointerMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerRef.current.x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    pointerRef.current.y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  };
+
+  const resetPointer = () => {
+    pointerRef.current.x = 0;
+    pointerRef.current.y = 0;
+  };
+
+  const fallback = <HeroSceneFallback />;
+
+  return (
+    <div className="hero-preview-card relative mx-auto max-w-lg rounded-3xl border border-white/15 bg-white/[0.04] p-3 shadow-2xl backdrop-blur-sm sm:p-4">
+      <div className="hero-preview-surface rounded-2xl border p-5 sm:p-6">
+        <div className="hero-scene-heading">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
+              Everyday things, found again
+            </p>
+            <p className="mt-1 text-lg font-bold text-neutral-900">Recovery in motion</p>
+          </div>
+          <span className="hero-scene-mark">FINDBACK / 01</span>
+        </div>
+
+        <div
+          className="hero-scene-stage"
+          onPointerLeave={resetPointer}
+          onPointerMove={handlePointerMove}
+          ref={stageRef}
+          role="img"
+          aria-label="Floating 3D keys, headphones, backpack, wallet, bottle, and smartphone"
+        >
+          {motionEnabled && sceneReady ? (
+            <SceneErrorBoundary fallback={fallback}>
+              <Suspense fallback={fallback}>
+                <HeroScene pointerRef={pointerRef} />
+              </Suspense>
+            </SceneErrorBoundary>
+          ) : (
+            fallback
+          )}
+        </div>
+
+        <div className="hero-process-strip" aria-label="Recovery process">
+          <div className="hero-process-step">
+            <Package className="h-4 w-4" />
+            <span>Report</span>
+          </div>
+          <ArrowRight className="hero-process-arrow" aria-hidden="true" />
+          <div className="hero-process-step">
+            <Search className="h-4 w-4" />
+            <span>Match</span>
+          </div>
+          <ArrowRight className="hero-process-arrow" aria-hidden="true" />
+          <div className="hero-process-step">
+            <ShieldCheck className="h-4 w-4" />
+            <span>Return</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function HeroSection() {
   return (
-    <section className="hero-section relative overflow-hidden border-b border-slate-200/80">
-      {/* Subtle architectural grid & radial glow */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-60"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 75% 15%, rgba(37, 99, 235, 0.08), transparent 45%), radial-gradient(circle at 15% 80%, rgba(15, 29, 56, 0.06), transparent 40%)',
-        }}
-      />
+    <section className="hero-section relative isolate overflow-hidden border-b border-neutral-800">
       <div aria-hidden="true" className="hero-orb hero-orb-one" />
       <div aria-hidden="true" className="hero-orb hero-orb-two" />
 
       <div className="container-app relative z-10 py-16 sm:py-20 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left column */}
           <div className="hero-copy lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50/80 px-3.5 py-1.5 text-xs font-semibold text-brand-700">
-              <Sparkles className="sparkle-spin h-3.5 w-3.5" />
-              Smart Lost &amp; Found for Campuses &amp; Communities
+            <div className="hero-eyebrow inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold">
+              <Sparkles className="h-3.5 w-3.5" />
+              A smarter way to recover what matters
             </div>
 
-            <h1 className="mt-5 font-display text-4xl font-extrabold tracking-tight text-navy-950 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]">
-              Reuniting lost belongings with{' '}
-              <span className="bg-gradient-to-r from-navy-800 via-brand-600 to-sky-500 bg-clip-text text-transparent">
-                smart verification.
-              </span>
+            <h1 className="mt-5 max-w-xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.05]">
+              Lost it? <span className="hero-heading-accent">Let&apos;s bring it back.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              FindBack replaces scattered noticeboards and messy group chats with structured
-              reporting, automatic possible-match suggestions, private ownership checks, and instant
-              notifications.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+              FindBack helps reconnect lost belongings with their rightful owners through a smarter
+              community-driven Lost &amp; Found platform.
             </p>
 
-            {/* Primary CTAs */}
-            <div className="hero-actions mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
-              <Button to="/report-lost" variant="primary" size="lg">
-                Report Lost Item
+            <div className="hero-actions mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
+              <Button
+                to="/browse"
+                variant="secondary"
+                size="lg"
+                className="!border-white !bg-white !text-black hover:!bg-neutral-200"
+              >
+                Explore Items
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button to="/report-found" variant="secondary" size="lg">
-                I Found Something
-              </Button>
-              <Button to="/browse" variant="ghost" size="lg" className="min-[420px]:col-span-2">
-                <Search className="h-4 w-4" />
-                Browse Listings
+              <Button
+                to="/report-lost"
+                variant="secondary"
+                size="lg"
+                className="!border-white/30 !bg-white/10 !text-white hover:!bg-white/20"
+              >
+                Report an Item
               </Button>
             </div>
 
-            {/* Trust points */}
-            <div className="mt-9 grid grid-cols-1 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-3">
+            <div className="mt-9 grid gap-3 border-t border-white/15 pt-6 sm:grid-cols-3">
               {[
-                'Deterministic match scoring',
-                'Private verification Q&A',
-                'Real-time claim updates',
+                'Real community reports',
+                'Private ownership checks',
+                'Live recovery updates',
               ].map((item) => (
-                <div key={item} className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" />
+                <div key={item} className="flex items-center gap-2 text-xs font-medium text-neutral-300">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-neutral-100" />
                   <span>{item}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right column: Product Preview Card */}
           <div className="hero-preview lg:col-span-6">
-            <div className="hero-preview-card relative mx-auto max-w-lg rounded-3xl border border-slate-200/90 bg-slate-50/70 p-3 shadow-elevated sm:p-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-                {/* Mock Header */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900 text-white">
-                      <Sparkles className="sparkle-spin h-4 w-4 text-brand-300" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                        Possible Match Engine
-                      </p>
-                      <p className="text-xs text-slate-500">Live comparison preview</p>
-                    </div>
-                  </div>
-                  <Badge tone="found" className="match-score-pulse">92% Match</Badge>
-                </div>
-
-                {/* Comparison pair */}
-                <div className="mt-4 space-y-3">
-                  <div className="match-card match-card-lost rounded-xl border border-amber-200/70 bg-amber-50/40 p-3.5">
-                    <div className="flex items-center justify-between">
-                      <Badge tone="lost">Lost Report #104</Badge>
-                      <span className="text-[11px] font-medium text-slate-500">Nov 28 · 3:15 PM</span>
-                    </div>
-                    <p className="mt-2 text-sm font-bold text-navy-900">
-                      Navy Herschel Classic Backpack
-                    </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 text-amber-600" />
-                      Science Block · Lecture Hall 3
-                    </p>
-                  </div>
-
-                  <div className="match-card match-card-found rounded-xl border border-brand-200/80 bg-brand-50/40 p-3.5">
-                    <div className="flex items-center justify-between">
-                      <Badge tone="found">Found Report #219</Badge>
-                      <span className="text-[11px] font-medium text-slate-500">Nov 28 · 5:05 PM</span>
-                    </div>
-                    <p className="mt-2 text-sm font-bold text-navy-900">
-                      Dark Blue Backpack w/ TI-84 Calculator
-                    </p>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 text-brand-600" />
-                      Science Block Corridor Desk
-                    </p>
-                  </div>
-                </div>
-
-                {/* Scoring breakdown */}
-                <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Why FindBack matched these reports
-                  </p>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
-                    {[
-                      { label: 'Same Category', score: '+30 pts' },
-                      { label: 'Keyword Overlap', score: '+32 pts' },
-                      { label: 'Location Zone', score: '+17 pts' },
-                      { label: 'Date Proximity', score: '+13 pts' },
-                    ].map((row) => (
-                      <div
-                        key={row.label}
-                        className="match-reason flex items-center justify-between rounded-lg border border-slate-200/70 bg-white px-2.5 py-1.5"
-                      >
-                        <span className="text-slate-600">{row.label}</span>
-                        <span className="font-bold text-navy-900">{row.score}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Private verification footer */}
-                <div className="mt-4 flex items-center justify-between rounded-xl bg-navy-900 px-4 py-3 text-white">
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="h-4 w-4 text-brand-300" />
-                    <span className="text-xs font-medium">
-                      Private ownership prompt protects claimant identity
-                    </span>
-                  </div>
-                  <span className="verified-pulse text-[11px] font-semibold text-brand-300">Verified</span>
-                </div>
-              </div>
-            </div>
+            <HeroScenePanel />
           </div>
         </div>
       </div>

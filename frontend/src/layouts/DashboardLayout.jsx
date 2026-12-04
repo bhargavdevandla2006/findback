@@ -2,16 +2,26 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import Sidebar from '../components/layout/Sidebar';
 import Logo from '../components/common/Logo';
-import Badge from '../components/common/Badge';
+import ThemeToggle from '../components/common/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
-import { capitalize } from '../utilities/formatters';
+import { useTheme } from '../context/ThemeContext';
 
 export default function DashboardLayout({ title, children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { theme } = useTheme();
+  const darkMode = theme === 'dark';
   const { user } = useAuth();
+  const userInitials = user?.full_name
+    ?.trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
 
   return (
-    <div className="dashboard-shell flex min-h-screen">
+    <div className={`dashboard-shell flex min-h-screen ${darkMode ? 'dark-mode' : ''}`}>
       <div className="hidden lg:block">
         <Sidebar />
       </div>
@@ -25,7 +35,7 @@ export default function DashboardLayout({ title, children }) {
         >
           <button
             type="button"
-            className="fixed inset-0 bg-navy-950/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
             aria-label="Close navigation menu"
           />
@@ -34,7 +44,7 @@ export default function DashboardLayout({ title, children }) {
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="ml-2 mt-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-navy-900 shadow-card"
+              className="ml-2 mt-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-black shadow-md"
               aria-label="Close sidebar"
             >
               <X className="h-4 w-4" />
@@ -44,12 +54,12 @@ export default function DashboardLayout({ title, children }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-navy-800 bg-navy-950/95 px-4 shadow-soft backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-20 shrink-0 items-center justify-between border-b border-white/10 bg-gradient-to-r from-black via-neutral-950 to-neutral-800 px-4 shadow-lg sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
               aria-label="Open sidebar"
               aria-haspopup="dialog"
               aria-expanded={drawerOpen}
@@ -57,24 +67,39 @@ export default function DashboardLayout({ title, children }) {
               <Menu className="h-4 w-4" />
             </button>
             <div className="lg:hidden">
-              <Logo light size="sm" />
+              <Logo light monochrome size="sm" />
             </div>
             {title && (
-              <h1 className="hidden text-lg font-bold text-white sm:block">{title}</h1>
+              <div className="hidden border-l border-white/15 pl-4 lg:block">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-300">
+                  FindBack workspace
+                </p>
+                <h1 className="mt-0.5 truncate text-base font-bold text-white">{title}</h1>
+              </div>
             )}
           </div>
 
-          {user && (
-            <div className="flex items-center gap-2.5">
-              <span className="hidden text-xs font-medium text-blue-200 sm:inline">
-                Signed in as <strong className="text-white">{user.full_name}</strong>
-              </span>
-              <Badge tone="found">{capitalize(user.role)}</Badge>
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            {user && (
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-sm font-bold text-white">
+                  {userInitials || '?'}
+                </span>
+                <span className="hidden max-w-56 sm:block">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
+                    Welcome back
+                  </span>
+                  <strong className="block truncate text-xs text-white">{user.full_name}</strong>
+                </span>
+              </div>
+            )}
+          </div>
         </header>
 
-        <main className="page-enter flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="page-enter mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+          {children}
+        </main>
       </div>
     </div>
   );

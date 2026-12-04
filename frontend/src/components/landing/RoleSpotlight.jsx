@@ -1,10 +1,10 @@
-import { GraduationCap, HandHelping, ShieldCheck } from 'lucide-react';
+import { HandHelping, ShieldCheck, UserRound } from 'lucide-react';
 import SectionHeader from '../common/SectionHeader';
 
 const ROLES = [
   {
-    icon: GraduationCap,
-    role: 'Student',
+    icon: UserRound,
+    role: 'Member',
     badge: 'Public Registration',
     summary: 'Report missing belongings quickly, browse found items, and submit verified ownership claims.',
     permissions: [
@@ -41,19 +41,19 @@ const ROLES = [
 ];
 
 const ROLE_TONES = [
-  { card: 'border-sky-100 bg-sky-50/75', icon: 'bg-sky-100 text-sky-700' },
-  { card: 'border-emerald-100 bg-emerald-50/75', icon: 'bg-emerald-100 text-emerald-700' },
-  { card: 'border-violet-100 bg-violet-50/75', icon: 'bg-violet-100 text-violet-700' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-900 text-white' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-200 text-neutral-900' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-100 text-neutral-800' },
 ];
 
 export default function RoleSpotlight() {
   return (
-    <section id="roles" className="motion-section border-t border-indigo-100 bg-violet-50/75 py-20 backdrop-blur-sm sm:py-24">
+    <section id="roles" className="motion-section border-t border-neutral-200 bg-neutral-50 py-20 sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Role-Based Access"
           title="Tailored workflows for every member"
-          description="Strict backend role enforcement ensures students, finders, and administrators see the exact tools and private data they are authorized to access."
+          description="Strict backend role enforcement ensures members, finders, and administrators see the exact tools and private data they are authorized to access."
         />
 
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
@@ -77,7 +77,7 @@ export default function RoleSpotlight() {
               <ul className="mt-6 space-y-2.5 border-t border-slate-100 pt-5 text-sm text-slate-700">
                 {permissions.map((perm) => (
                   <li key={perm} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-900" />
                     <span>{perm}</span>
                   </li>
                 ))}

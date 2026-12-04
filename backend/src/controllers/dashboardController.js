@@ -27,7 +27,7 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
   );
 
   const categoryBreakdown = await query(
-    `SELECT c.name,
+    `SELECT c.id AS category_id, c.name,
             SUM(CASE WHEN i.type = 'lost' THEN 1 ELSE 0 END) AS lost,
             SUM(CASE WHEN i.type = 'found' THEN 1 ELSE 0 END) AS found
      FROM categories c
@@ -60,6 +60,7 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
       claimsToReview: Number(personalTotals.claimsToReview || 0),
     },
     categoryBreakdown: categoryBreakdown.map((row) => ({
+      category_id: Number(row.category_id),
       name: row.name,
       lost: Number(row.lost || 0),
       found: Number(row.found || 0),

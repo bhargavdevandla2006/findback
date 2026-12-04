@@ -1,21 +1,22 @@
 const TONE_MAP = {
-  lost: 'bg-amber-50 text-amber-800 border-amber-200/80',
-  found: 'bg-brand-50 text-brand-700 border-brand-200/80',
-  returned: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  approved: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  matched: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-  claimed: 'bg-sky-50 text-sky-700 border-sky-200/80',
-  pending: 'bg-amber-50 text-amber-800 border-amber-200/80',
-  rejected: 'bg-rose-50 text-rose-700 border-rose-200/80',
-  closed: 'bg-slate-200 text-slate-700 border-slate-300',
-  open: 'bg-slate-100 text-slate-700 border-slate-200/80',
-  neutral: 'bg-navy-50 text-navy-700 border-navy-100',
+  lost: 'bg-neutral-900 text-white border-neutral-900',
+  found: 'bg-neutral-100 text-neutral-900 border-neutral-200',
+  returned: 'bg-neutral-200 text-neutral-900 border-neutral-300',
+  approved: 'bg-neutral-200 text-neutral-900 border-neutral-300',
+  matched: 'bg-neutral-100 text-neutral-900 border-neutral-200',
+  claimed: 'bg-neutral-200 text-neutral-900 border-neutral-300',
+  pending: 'bg-neutral-100 text-neutral-800 border-neutral-200',
+  rejected: 'bg-white text-neutral-700 border-neutral-300',
+  closed: 'bg-neutral-200 text-neutral-700 border-neutral-300',
+  open: 'bg-neutral-100 text-neutral-700 border-neutral-200',
+  neutral: 'bg-neutral-50 text-neutral-700 border-neutral-200',
 };
 
 export default function Badge({ children, tone = 'neutral', className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE_MAP[tone] || TONE_MAP.neutral} ${className}`}
+      className={`status-badge inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE_MAP[tone] || TONE_MAP.neutral} ${className}`}
+      data-tone={tone}
     >
       {children}
     </span>

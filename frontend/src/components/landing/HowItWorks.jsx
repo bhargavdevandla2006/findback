@@ -26,9 +26,9 @@ const STEPS = [
 ];
 
 const STEP_TONES = [
-  { card: 'border-sky-100 bg-sky-50/75', icon: 'bg-sky-100 text-sky-700 ring-sky-200' },
-  { card: 'border-violet-100 bg-violet-50/75', icon: 'bg-violet-100 text-violet-700 ring-violet-200' },
-  { card: 'border-emerald-100 bg-emerald-50/75', icon: 'bg-emerald-100 text-emerald-700 ring-emerald-200' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-900 text-white ring-neutral-300' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-200 text-neutral-900 ring-neutral-300' },
+  { card: 'border-neutral-200 bg-white', icon: 'bg-neutral-100 text-neutral-800 ring-neutral-300' },
 ];
 
 export default function HowItWorks() {
@@ -51,9 +51,9 @@ export default function HowItWorks() {
                 <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ${STEP_TONES[index].icon}`}>
                   <Icon className="h-6 w-6" />
                 </div>
-                <span className="font-display text-3xl font-extrabold text-slate-200">{step}</span>
+                <span className="font-display text-3xl font-extrabold text-neutral-300">{step}</span>
               </div>
-              <h3 className="mt-6 text-lg font-bold text-navy-900">{title}</h3>
+              <h3 className="mt-6 text-lg font-bold text-black">{title}</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{description}</p>
             </div>
           ))}

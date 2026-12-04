@@ -47,18 +47,9 @@ const FEATURES = [
   },
 ];
 
-const FEATURE_TONES = [
-  { card: 'border-sky-100 bg-sky-50/80 hover:border-sky-200', icon: 'bg-sky-100 text-sky-700' },
-  { card: 'border-violet-100 bg-violet-50/80 hover:border-violet-200', icon: 'bg-violet-100 text-violet-700' },
-  { card: 'border-emerald-100 bg-emerald-50/80 hover:border-emerald-200', icon: 'bg-emerald-100 text-emerald-700' },
-  { card: 'border-amber-100 bg-amber-50/80 hover:border-amber-200', icon: 'bg-amber-100 text-amber-700' },
-  { card: 'border-rose-100 bg-rose-50/80 hover:border-rose-200', icon: 'bg-rose-100 text-rose-700' },
-  { card: 'border-cyan-100 bg-cyan-50/80 hover:border-cyan-200', icon: 'bg-cyan-100 text-cyan-700' },
-];
-
 export default function FeaturesGrid() {
   return (
-    <section id="features" className="motion-section border-y border-slate-200/80 bg-white/65 py-20 backdrop-blur-sm sm:py-24">
+    <section id="features" className="motion-section border-y border-neutral-200 bg-neutral-50 py-20 sm:py-24">
       <div className="container-app">
         <SectionHeader
           eyebrow="Capabilities"
@@ -67,15 +58,15 @@ export default function FeaturesGrid() {
         />
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, description }, index) => (
+          {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className={`motion-card group rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-card ${FEATURE_TONES[index].card}`}
+              className="motion-card group rounded-2xl border border-neutral-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-400 hover:shadow-card"
             >
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl shadow-sm transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105 ${FEATURE_TONES[index].icon}`}>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-neutral-800 shadow-sm transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-5 text-base font-bold text-navy-900">{title}</h3>
+              <h3 className="mt-5 text-base font-bold text-black">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
             </div>
           ))}

@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
 
 const VARIANT_CLASSES = {
-  primary:
-    'bg-navy-900 text-white hover:bg-navy-800 shadow-soft focus-visible:ring-brand-500',
-  brand:
-    'bg-brand-600 text-white hover:bg-brand-700 shadow-soft focus-visible:ring-brand-500',
+  primary: 'bg-black text-white hover:bg-neutral-800 shadow-soft focus-visible:ring-neutral-500',
+  brand: 'bg-neutral-900 text-white hover:bg-neutral-800 shadow-soft focus-visible:ring-neutral-500',
   secondary:
-    'bg-white text-navy-900 border border-slate-200 hover:border-navy-200 hover:bg-slate-50 shadow-sm focus-visible:ring-navy-400',
-  ghost:
-    'text-slate-600 hover:text-navy-900 hover:bg-slate-100/80 focus-visible:ring-navy-300',
+    'bg-white text-neutral-900 border border-neutral-200 hover:border-neutral-400 hover:bg-neutral-50 shadow-sm focus-visible:ring-neutral-400',
+  ghost: 'text-neutral-600 hover:text-black hover:bg-neutral-100/80 focus-visible:ring-neutral-400',
 };
 
 const SIZE_CLASSES = {
@@ -31,7 +28,7 @@ export default function Button({
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...props}>
+      <Link to={to} className={classes} data-variant={variant} {...props}>
         {children}
       </Link>
     );
@@ -39,14 +36,14 @@ export default function Button({
 
   if (href) {
     return (
-      <a href={href} className={classes} {...props}>
+      <a href={href} className={classes} data-variant={variant} {...props}>
         {children}
       </a>
     );
   }
 
   return (
-    <button type={type} className={classes} {...props}>
+    <button type={type} className={classes} data-variant={variant} {...props}>
       {children}
     </button>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, MapPin, PackageSearch, Search } from 'lucide-react';
 import PublicLayout from '../layouts/PublicLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
@@ -11,28 +12,47 @@ import { getApiErrorMessage } from '../services/api';
 
 export default function BrowseItemsPage() {
   const { isAuthenticated } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoriesError, setCategoriesError] = useState('');
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
 
-  const [filters, setFilters] = useState({
-    q: '',
-    type: '',
-    category: 'all',
-    location: '',
-    status: '',
-    sort: 'newest',
-    page: 1,
+  const [filters, setFilters] = useState(() => {
+    const type = searchParams.get('type');
+    const status = searchParams.get('status');
+
+    return {
+      q: '',
+      type: ['lost', 'found'].includes(type) ? type : '',
+      category: searchParams.get('category') || 'all',
+      location: '',
+      status: ['open', 'matched', 'claimed', 'returned', 'closed'].includes(status) ? status : '',
+      sort: 'newest',
+      page: 1,
+    };
   });
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
+
     fetchCategories()
-      .then(setCategories)
-      .catch(() => {});
+      .then((data) => {
+        if (active) setCategories(data);
+      })
+      .catch((err) => {
+        if (active) {
+          setCategoriesError(getApiErrorMessage(err, 'Could not load item categories.'));
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -78,6 +98,7 @@ export default function BrowseItemsPage() {
   }
 
   function resetFilters() {
+    setSearchParams({}, { replace: true });
     setFilters({
       q: '',
       type: '',
@@ -89,15 +110,26 @@ export default function BrowseItemsPage() {
     });
   }
 
+  const hasActiveFilters = Boolean(
+    filters.q.trim() ||
+      filters.type ||
+      filters.category !== 'all' ||
+      filters.location.trim() ||
+      filters.status,
+  );
+
   const content = (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-navy-900 sm:text-3xl">
-            Browse Lost &amp; Found Directory
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
+            Community reports
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl">
+            Find what went missing.
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Search verified reports across campus and community zones ({pagination.total} total).
+          <p className="mt-2 text-sm text-neutral-600">
+            Search lost and found reports from your campus and community.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -110,35 +142,51 @@ export default function BrowseItemsPage() {
         </div>
       </div>
 
-      {/* Filters Panel */}
-      <div className="surface-card p-4 sm:p-5 space-y-4">
+      <section className="surface-card space-y-5 p-4 sm:p-5" aria-labelledby="browse-filters-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="browse-filters-heading" className="text-base font-bold text-neutral-900">
+              Search the directory
+            </h2>
+            <p className="mt-1 text-xs text-neutral-500">
+              Narrow reports by item, type, category, location, or status.
+            </p>
+          </div>
+          <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-semibold text-neutral-600">
+            {pagination.total} {pagination.total === 1 ? 'report' : 'reports'}
+          </span>
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <div className="relative min-w-0">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              aria-label="Search item title or description"
               type="text"
               value={filters.q}
               onChange={(e) => updateFilter('q', e.target.value)}
               placeholder="Search title, description..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="browse-filter-control w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-3 text-sm text-neutral-900 focus:border-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-500/20"
             />
           </div>
 
           <div className="relative min-w-0">
             <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              aria-label="Filter by location"
               type="text"
               value={filters.location}
               onChange={(e) => updateFilter('location', e.target.value)}
               placeholder="Filter location..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="browse-filter-control w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-3 text-sm text-neutral-900 focus:border-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-500/20"
             />
           </div>
 
           <select
+            aria-label="Filter by category"
             value={filters.category}
             onChange={(e) => updateFilter('category', e.target.value)}
-            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="browse-filter-control min-w-0 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-500 focus:bg-white focus:outline-none"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -149,21 +197,24 @@ export default function BrowseItemsPage() {
           </select>
 
           <select
+            aria-label="Filter by status"
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
-            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="browse-filter-control min-w-0 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-500 focus:bg-white focus:outline-none"
           >
             <option value="">All Status</option>
             <option value="open">Open</option>
             <option value="matched">Matched</option>
             <option value="claimed">Claimed</option>
             <option value="returned">Returned</option>
+            <option value="closed">Closed</option>
           </select>
 
           <select
+            aria-label="Sort reports"
             value={filters.sort}
             onChange={(e) => updateFilter('sort', e.target.value)}
-            className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-navy-900 focus:border-brand-500 focus:bg-white focus:outline-none"
+            className="browse-filter-control min-w-0 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-500 focus:bg-white focus:outline-none"
           >
             <option value="newest">Newest Reported</option>
             <option value="oldest">Oldest Reported</option>
@@ -172,8 +223,8 @@ export default function BrowseItemsPage() {
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by item type">
             {[
               { value: '', label: 'All Types' },
               { value: 'lost', label: 'Lost Items' },
@@ -182,12 +233,9 @@ export default function BrowseItemsPage() {
               <button
                 key={opt.label}
                 type="button"
+                aria-pressed={filters.type === opt.value}
                 onClick={() => updateFilter('type', opt.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  filters.type === opt.value
-                    ? 'bg-navy-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                className="browse-filter-chip rounded-lg px-3 py-1.5 text-xs font-semibold transition"
               >
                 {opt.label}
               </button>
@@ -197,27 +245,66 @@ export default function BrowseItemsPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+            disabled={!hasActiveFilters && filters.sort === 'newest'}
+            className="text-xs font-semibold text-neutral-600 transition hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Reset Filters
           </button>
         </div>
+      </section>
+
+      <Alert type="error" message={categoriesError} />
+
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-neutral-900">Recent reports</h2>
+          <p className="mt-1 text-xs text-neutral-500">
+            {loading ? 'Updating results...' : `${items.length} shown · ${pagination.total} total`}
+          </p>
+        </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-semibold text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-neutral-950"
+          >
+            Clear search
+          </button>
+        )}
       </div>
 
-      <Alert message={error} />
-
-      {/* Items Grid */}
-      {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {error ? (
+        <div className="surface-card flex flex-col items-center gap-4 p-8 text-center">
+          <Alert type="error" message={error} />
+          <Button variant="secondary" size="sm" onClick={() => updateFilter('page', filters.page)}>
+            Try Again
+          </Button>
+        </div>
+      ) : loading ? (
+        <div
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading reports"
+        >
           {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div key={idx} className="surface-card h-80 animate-pulse bg-slate-100" />
+            <div key={idx} className="surface-card animate-pulse overflow-hidden" aria-hidden="true">
+              <div className="h-44 bg-neutral-100" />
+              <div className="space-y-3 p-5">
+                <div className="h-4 w-24 rounded bg-neutral-200" />
+                <div className="h-5 w-3/4 rounded bg-neutral-200" />
+                <div className="h-4 w-full rounded bg-neutral-100" />
+                <div className="h-4 w-2/3 rounded bg-neutral-100" />
+                <div className="mt-5 h-8 rounded bg-neutral-100" />
+              </div>
+            </div>
           ))}
         </div>
       ) : items.length === 0 ? (
         <div className="surface-card p-12 text-center">
-          <PackageSearch className="mx-auto h-10 w-10 text-slate-400" />
-          <h2 className="mt-3 text-lg font-bold text-navy-900">No items match your filters</h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <PackageSearch className="mx-auto h-10 w-10 text-neutral-400" />
+          <h2 className="mt-3 text-lg font-bold text-neutral-900">No reports found</h2>
+          <p className="mt-1 text-sm text-neutral-600">
             Try adjusting your search keywords, location, or status filter.
           </p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={resetFilters}>
@@ -226,16 +313,15 @@ export default function BrowseItemsPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <ItemCard key={item.id} item={item} />
             ))}
           </div>
 
-          {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 pt-5">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="flex items-center justify-between border-t border-neutral-200 pt-5">
+              <p className="text-xs font-medium text-neutral-500">
                 Page {pagination.page} of {pagination.totalPages}
               </p>
               <div className="flex items-center gap-2">
