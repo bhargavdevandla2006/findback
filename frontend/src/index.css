@@ -915,8 +915,7 @@
 
   .nav-motion-link:hover::after,
   .nav-motion-link:focus-visible::after,
-  .nav-motion-link[aria-current='page']::after,
-  .nav-motion-link[aria-current='location']::after {
+  .nav-motion-link[data-nav-active='true']::after {
     transform: scaleX(1);
   }
 
