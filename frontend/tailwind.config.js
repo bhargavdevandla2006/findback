@@ -29,8 +29,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['"DM Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Sora', '"DM Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 2px 10px -2px rgba(15, 29, 56, 0.06), 0 1px 3px -1px rgba(15, 29, 56, 0.04)',

@@ -12,16 +12,6 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
@@ -124,6 +114,20 @@ export default function DashboardPage() {
     }),
     { lost: 0, found: 0 }
   );
+  const chartMaximumValue = Math.max(
+    1,
+    ...chartData.map((category) =>
+      chartFilter === 'lost'
+        ? category.lost
+        : chartFilter === 'found'
+          ? category.found
+          : Math.max(category.lost, category.found)
+    )
+  );
+  const chartMaximum = chartMaximumValue <= 4
+    ? 4
+    : Math.ceil(chartMaximumValue / 4) * 4;
+  const chartTicks = [0, 1, 2, 3, 4].map((step) => (chartMaximum / 4) * step).reverse();
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || 'there';
   const updatedTime = lastUpdated
     ? lastUpdated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -337,66 +341,59 @@ export default function DashboardPage() {
                   </p>
                 </div>
               ) : (
-                <div className="h-[320px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      margin={{ top: 8, right: 12, left: -18, bottom: 4 }}
-                      barCategoryGap="24%"
+                <div className="report-chart-2d">
+                  <div className="report-chart-y-axis" aria-hidden="true">
+                    {chartTicks.map((tick) => (
+                      <span key={tick}>{Number.isInteger(tick) ? tick : tick.toFixed(1)}</span>
+                    ))}
+                  </div>
+                  <div className="report-chart-grid">
+                    {chartTicks.map((tick) => (
+                      <span key={tick} aria-hidden="true" />
+                    ))}
+                    <div
+                      className="report-chart-columns"
+                      style={{ '--chart-columns': chartData.length }}
                     >
-                      <CartesianGrid
-                        vertical={false}
-                        strokeDasharray="4 5"
-                        stroke="var(--dashboard-grid)"
-                      />
-                      <XAxis
-                        dataKey="name"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 11, fill: 'var(--dashboard-muted)' }}
-                        tickMargin={12}
-                      />
-                      <YAxis
-                        allowDecimals={false}
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 11, fill: 'var(--dashboard-muted)' }}
-                        width={32}
-                      />
-                      <Tooltip
-                        cursor={{ fill: 'rgba(0, 0, 0, 0.06)' }}
-                        contentStyle={{
-                          backgroundColor: 'var(--dashboard-tooltip-bg)',
-                          border: '1px solid var(--dashboard-grid)',
-                          borderRadius: '14px',
-                          boxShadow: '0 12px 30px -18px rgba(0, 0, 0, 0.35)',
-                          color: 'var(--dashboard-tooltip-text)',
-                          fontSize: '12px',
-                        }}
-                      />
-                      {chartFilter === 'all' && <Legend wrapperStyle={{ fontSize: '12px' }} />}
-                      {chartFilter !== 'found' && (
-                        <Bar
-                          dataKey="lost"
-                          name="Lost"
-                          fill="var(--dashboard-lost)"
-                          radius={[7, 7, 0, 0]}
-                          cursor="pointer"
-                          onClick={(entry) => openCategory(entry?.payload)}
-                        />
-                      )}
-                      {chartFilter !== 'lost' && (
-                        <Bar
-                          dataKey="found"
-                          name="Found"
-                          fill="var(--dashboard-found)"
-                          radius={[7, 7, 0, 0]}
-                          cursor="pointer"
-                          onClick={(entry) => openCategory(entry?.payload)}
-                        />
-                      )}
-                    </BarChart>
-                  </ResponsiveContainer>
+                      {chartData.map((category) => (
+                        <button
+                          type="button"
+                          key={category.category_id || category.name}
+                          className="report-chart-column"
+                          onClick={() => openCategory(category)}
+                          title={`View ${category.name} reports`}
+                        >
+                          <span className="report-chart-bars">
+                            {chartFilter !== 'found' && (
+                              <span
+                                className="report-chart-bar report-chart-bar-lost"
+                                style={{
+                                  height: `${(category.lost / chartMaximum) * 100}%`,
+                                }}
+                                title={`${category.lost} lost`}
+                              />
+                            )}
+                            {chartFilter !== 'lost' && (
+                              <span
+                                className="report-chart-bar report-chart-bar-found"
+                                style={{
+                                  height: `${(category.found / chartMaximum) * 100}%`,
+                                }}
+                                title={`${category.found} found`}
+                              />
+                            )}
+                          </span>
+                          <span className="report-chart-label">{category.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {chartFilter === 'all' && (
+                    <div className="report-chart-legend" aria-label="Chart legend">
+                      <span><i className="report-chart-bar-lost" /> Lost</span>
+                      <span><i className="report-chart-bar-found" /> Found</span>
+                    </div>
+                  )}
                 </div>
               )}
 

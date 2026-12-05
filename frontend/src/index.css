@@ -26,7 +26,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', Inter, system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -34,9 +34,15 @@
     background-color: var(--color-background);
     color: var(--color-text-primary);
     min-width: 320px;
+    letter-spacing: -0.01em;
     transition:
       background-color 200ms ease,
       color 200ms ease;
+  }
+
+  :where(h1, h2, h3) {
+    font-family: Sora, 'DM Sans', Inter, system-ui, sans-serif;
+    letter-spacing: -0.035em;
   }
 
   button,
@@ -251,6 +257,131 @@
 
   .dashboard-shell.dark-mode .dashboard-page .recharts-cartesian-grid line {
     stroke: var(--dashboard-grid);
+  }
+
+  .report-chart-2d {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-rows: 270px 26px;
+    width: 100%;
+  }
+
+  .report-chart-y-axis {
+    display: grid;
+    grid-template-rows: repeat(5, 1fr);
+    height: 270px;
+    padding: 0 8px 0 0;
+    color: var(--dashboard-muted);
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .report-chart-y-axis span {
+    transform: translateY(-5px);
+  }
+
+  .report-chart-y-axis span:last-child {
+    transform: translateY(5px);
+  }
+
+  .report-chart-grid {
+    position: relative;
+    height: 270px;
+  }
+
+  .report-chart-grid > span {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--dashboard-grid);
+  }
+
+  .report-chart-grid > span:nth-child(1) { top: 0; }
+  .report-chart-grid > span:nth-child(2) { top: 25%; }
+  .report-chart-grid > span:nth-child(3) { top: 50%; }
+  .report-chart-grid > span:nth-child(4) { top: 75%; }
+  .report-chart-grid > span:nth-child(5) { bottom: 0; }
+
+  .report-chart-columns {
+    position: absolute;
+    inset: 0 4px;
+    display: grid;
+    grid-template-columns: repeat(var(--chart-columns, 1), minmax(48px, 1fr));
+    gap: 6px;
+  }
+
+  .report-chart-column {
+    position: relative;
+    display: flex;
+    height: 270px;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    border: 0;
+    background: transparent;
+    color: var(--dashboard-muted);
+    cursor: pointer;
+  }
+
+  .report-chart-bars {
+    display: flex;
+    height: 270px;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .report-chart-bar {
+    display: block;
+    width: min(24px, 38%);
+    min-height: 0;
+    border: 0;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .report-chart-bar-lost {
+    background: var(--dashboard-lost);
+  }
+
+  .report-chart-bar-found {
+    background: var(--dashboard-found);
+  }
+
+  .report-chart-label {
+    position: absolute;
+    top: 278px;
+    left: 50%;
+    width: max-content;
+    max-width: 92px;
+    overflow: hidden;
+    transform: translateX(-50%);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .report-chart-legend {
+    grid-column: 2;
+    display: flex;
+    height: 26px;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    color: var(--dashboard-muted);
+    font-size: 11px;
+  }
+
+  .report-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .report-chart-legend i {
+    width: 10px;
+    height: 10px;
   }
 
   .dashboard-shell.dark-mode .dashboard-page .recharts-cartesian-axis-tick text {
