@@ -108,7 +108,7 @@ export default function ReportItemPage({ defaultType = 'lost' }) {
 
   return (
     <DashboardLayout title={pageTitle}>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="report-item-form mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between">
           <Button to="/my-reports" variant="ghost" size="sm">
             <ArrowLeft className="h-4 w-4" />
@@ -134,8 +134,9 @@ export default function ReportItemPage({ defaultType = 'lost' }) {
                   <button
                     key={t}
                     type="button"
+                    aria-pressed={form.type === t}
                     onClick={() => setForm((p) => ({ ...p, type: t }))}
-                    className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${
+                    className={`report-type-toggle rounded-xl border px-4 py-3 text-sm font-bold transition ${
                       form.type === t
                         ? 'border-brand-600 bg-brand-50 text-navy-900 ring-2 ring-brand-500/20'
                         : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
@@ -224,9 +225,9 @@ export default function ReportItemPage({ defaultType = 'lost' }) {
               </div>
 
               {form.type === 'found' && (
-                <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
+                <div className="report-verification-panel rounded-2xl border border-brand-100 bg-brand-50/50 p-4">
                   <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-navy-900">
-                    <ShieldQuestion className="h-4 w-4 text-brand-600" />
+                    <ShieldQuestion className="report-verification-icon h-4 w-4 text-brand-600" />
                     Private Verification Question (Recommended)
                   </label>
                   <p className="mt-1 text-xs text-slate-600">

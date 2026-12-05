@@ -102,8 +102,8 @@ export default function MyReportsPage() {
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <div className="surface-card relative isolate overflow-hidden bg-gradient-to-br from-white via-white to-brand-50/70 px-6 py-12 text-center sm:px-10 sm:py-16">
-            <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-brand-100/60 blur-3xl" />
+          <div className="report-empty-state surface-card relative isolate overflow-hidden bg-gradient-to-br from-white via-white to-brand-50/70 px-6 py-12 text-center sm:px-10 sm:py-16">
+            <div className="report-empty-state-orb pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-brand-100/60 blur-3xl" />
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
               <FileText className="h-7 w-7" />
             </span>
