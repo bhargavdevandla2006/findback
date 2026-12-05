@@ -430,7 +430,7 @@ export default function ItemDetailsPage() {
                   <Link
                     key={matchItem.id}
                     to={`/items/${matchItem.id}`}
-                    className="block rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 transition hover:border-neutral-400 hover:bg-white hover:shadow-soft"
+                    className="match-suggestion-card block rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 transition hover:border-neutral-400 hover:bg-white hover:shadow-soft"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <Badge tone={matchItem.type === 'lost' ? 'lost' : 'found'}>

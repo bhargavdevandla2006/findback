@@ -155,6 +155,12 @@
     color: #111111;
   }
 
+  .dashboard-shell.dark-mode aside a:hover:not([aria-current='page']) {
+    border-color: #52525b;
+    background-color: #303030;
+    color: #ffffff;
+  }
+
   .dashboard-shell.dark-mode aside .bg-black,
   .dashboard-shell.dark-mode header .bg-black {
     border-color: #f5f5f5;
@@ -217,6 +223,17 @@
 
   .dashboard-shell.dark-mode .report-empty-state-orb {
     background-color: rgb(59 130 246 / 28%);
+  }
+
+  .dashboard-shell.dark-mode .match-suggestion-card {
+    border-color: #3f3f46;
+    background-color: #242424;
+    color: #f5f5f5;
+  }
+
+  .dashboard-shell.dark-mode .match-suggestion-card:hover {
+    border-color: #60a5fa;
+    background-color: #303030;
   }
 
   .dashboard-shell.dark-mode .dashboard-kpi-card:hover {
@@ -307,6 +324,16 @@
   .dashboard-shell.dark-mode .dashboard-page [role='group'] button[aria-pressed='true'] {
     background-color: #f5f5f5;
     color: #111111;
+  }
+
+  .dashboard-shell.dark-mode .dashboard-page .inbox-tab[aria-pressed='true'] {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .dashboard-shell.dark-mode .dashboard-page .inbox-tab:not([aria-pressed='true']):hover {
+    background-color: #303030;
+    color: #ffffff;
   }
 
   .dashboard-shell.dark-mode .dashboard-page .conversation-option[aria-pressed='true'] {
