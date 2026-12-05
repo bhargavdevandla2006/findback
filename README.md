@@ -64,6 +64,6 @@ Open **http://localhost:5173** (or the port printed by Vite).
 
 ## Production Deployment
 
-Deploy `frontend/` to Vercel. `frontend/.env.production` configures the production API and Socket.IO URLs; update it if the backend domain changes, or set `VITE_API_URL` (including `/api`) and `VITE_SOCKET_URL` in the Vercel project environment.
+Deploy `frontend/` to Vercel. The public `frontend/.env.production` configures the production API and Socket.IO URLs and is included in Git; update it if the backend domain changes, or set `VITE_API_URL` (including `/api`) and `VITE_SOCKET_URL` in the Vercel project environment. The Vercel rewrite proxies `/api/*` requests to the Render backend as a fallback.
 
 Deploy `backend/` as a persistent Render web service using `npm start`. Configure its environment variables from `backend/.env.example`; the deployed frontend origin is included in the backend CORS allowlist. If you use a custom frontend domain, add it to `CLIENT_URL`. Keep the backend on a persistent host: Vercel functions do not support this app's persistent Socket.IO server. Configure Cloudinary for uploads because files written to a Vercel function's local filesystem are not persistent.
